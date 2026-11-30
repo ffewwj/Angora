@@ -6,9 +6,26 @@ function save(){try{localStorage.setItem('angora',JSON.stringify(S))}catch(e){}}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
 const pick=(a,n)=>shuf(a).slice(0,n);
-function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
+function tts(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
+function say(t){playKey(t,t)}
 function beep(ok){try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=ok?880:220;g.gain.value=.08;o.start();o.stop(c.currentTime+.18)}catch(e){}}
+async function startLandscapeGame() {
+  const elem = document.documentElement;
 
+  try {
+    if (elem.requestFullscreen) {
+      await elem.requestFullscreen();
+    } else if (elem.mozRequestFullScreen) { 
+      await elem.mozRequestFullScreen();
+    }
+
+    if (screen.orientation && screen.orientation.lock) {
+      await screen.orientation.lock('landscape');
+    }
+  } catch (err) {
+    console.log('Error while trying to enter fullscreen or lock orientation:', err);
+  }
+}
 const A={
  "i": {
   "map": "images/map.webp",
@@ -57,7 +74,7 @@ const A={
   "activities": "images/activities.webp",
   "classroom": "images/classroom.webp",
   "supermkt": "images/supermkt.webp",
-  "sub_history": "images/history.webp",
+  "sub_history": "images/pe.webp",
   "sub_science": "images/sci.webp",
   "sub_math": "images/math.webp",
   "sub_music": "images/music.webp",
@@ -71,55 +88,89 @@ const A={
   "cat": "images/cat1.webp"
  },
  "a": {
-  "chip": "media/chip.webm",
-  "pudding1": "media/pudding1.webm",
-  "eraser": "media/eraser.webm",
-  "soda1": "media/soda1.webm",
-  "pencil2": "media/pencil2.webm",
-  "laundry room": "media/laundry_room.webm",
-  "apple": "media/apple.webm",
-  "earth1": "media/earth1.webm",
-  "book1": "media/book1.webm",
-  "dress": "media/dress.webm",
-  "cherry": "media/cherry.webm",
-  "Blouse": "media/Blouse.webm",
-  "supermarket": "media/supermarket.webm",
-  "shorts": "media/shorts.webm",
-  "house": "media/house.webm",
-  "cookieandcream": "media/cookieandcream.webm",
-  "jeans": "media/jeans.webm",
-  "milk": "media/milk.webm",
-  "t-shirt": "media/t-shirt.webm",
-  "school": "media/school.webm"
+  "apple": "media/apple.mp3",
+  "art": "media/art.mp3",
+  "bear": "media/bear.mp3",
+  "bed": "media/bed.mp3",
+  "blanket": "media/blanket.mp3",
+  "blouse": "media/blouse.mp3",
+  "book": "media/book.mp3",
+  "capybara": "media/capybara.mp3",
+  "cat": "media/cat.mp3",
+  "chair": "media/chair.mp3",
+  "cherry": "media/cherry.mp3",
+  "chip": "media/chip.mp3",
+  "climb": "media/climb.mp3",
+  "cookieandcream": "media/cookie and cream.mp3",
+  "curtain": "media/curtain.mp3",
+  'dance': "media/dance.mp3",
+  "dress": "media/dress.mp3",
+  "earth": "media/earth.mp3",
+  "eraser": "media/eraser.mp3",
+  "eat": "media/eat.mp3",
+  'english': "media/english.mp3",
+  "fork": "media/fork.mp3",
+  "frog": "media/frog.mp3",
+  "History": "media/History.mp3",
+  "jeans": "media/jean.mp3",
+  "jump": "media/jump.mp3",
+  "knife": "media/knife.mp3",
+  "laundry room": "media/laundry room.mp3",
+  "math": "media/math.mp3",
+  "milk": "media/milk.mp3",
+  "monkey": "media/monkey.mp3",
+  "Music": "media/Music.mp3",
+  "my kitchen": "media/my kitchen.mp3",
+  "pan": "media/pan.mp3",
+  "panda": "media/panda.mp3",
+  "pencil": "media/pencil.mp3",
+  "picture": "media/picture.mp3",
+  "pillow": "media/pillow.mp3",
+  "pot": "media/pot.mp3",
+  "plate": "media/plate.mp3",
+  "pudding": "media/pudding.mp3",
+  "rabbit": "media/rabbit.mp3",
+  "read": "media/read.mp3",
+  "school": "media/school.mp3",
+  "science": "media/Science.mp3",
+  "soda": "media/soda.mp3",
+  "spoon": "media/spoon.mp3",
+  "shorts": "media/shorts.mp3",
+  "Supermarket": "media/Supermarket.mp3",
+  "t-shirt": "media/t-shirt.mp3",
+  "walk": "media/walk.mp3",
+  "window": "media/window.mp3"
  }
 };
 let cur=null,SS=1,IM={};
-function playKey(k,fb){if(A.a[k]){try{if(cur)cur.pause();cur=new Audio(A.a[k]);cur.play().catch(()=>fb&&say(fb))}catch(e){fb&&say(fb)}}else fb&&say(fb)}
-function snd(w){const it=IM[w];playKey(it&&it[2],w)}
+const AL={};Object.keys(A.a).forEach(k=>AL[k.toLowerCase().replace(/[\s_-]/g,'')]=A.a[k]);
+const akey=k=>k==null?null:(AL[String(k).toLowerCase().replace(/[\s_-]/g,'')]||null);
+function playKey(k,fb){const g=fb||k,f=akey(k)||akey(fb)||(g?'media/'+String(g).toLowerCase()+'.mp3':null);if(f){try{if(cur)cur.pause();speechSynthesis.cancel();cur=new Audio(encodeURI(f));cur.onerror=()=>g&&tts(g);cur.play().catch(()=>g&&tts(g))}catch(e){g&&tts(g)}}else g&&tts(g)}
+function snd(w){const it=IM[w];playKey((it&&it[2])||w,w)}
 const im=k=>A.i[k];
 const IT=(w,s,a)=>[w,s,a];
 const LAUN=[
   IT('t-shirt','clothes','t-shirt'),
   IT('blouse','clothes2','Blouse'),
-  IT('jeans','clothes3','jeans'),
+  IT('jeans','clothes3','jean'),
   IT('shorts','clothes4','shorts'),
   IT('dress','clothes5','dress')
 ];
 const SUPER=[
   IT('apple','apple','apple'),
   IT('cherry','fruit','cherry'),
-  IT('cookie and cream','snack','cookieandcream'),
+  IT('cookie and cream','snack','cookie and cream'),
   IT('pudding','snack3','pudding1'),
   IT('milk','milk1','milk'),
-  IT('soda','milk2','soda1'),
+  IT('soda','milk2','soda'),
   IT('chip','snack5','chip')
 ];
 const SCH=[
-  IT('earth','bag1','earth1'),
-  IT('book','bag2','book1'),
-  IT('pencil','bag3','pencil2'),
+  IT('earth','bag1','earth'),
+  IT('book','bag2','book'),
+  IT('pencil','bag3','pencil'),
   IT('eraser','bag4','eraser'),
-  IT('blouse','bag5','Blouse')
+  IT('blouse','bag5','blouse')
 ];
 const K=[
   ['pan','kpan'],
@@ -130,7 +181,13 @@ const K=[
   ['plate','kplate']
 ];
 const BW=['bed','curtain','picture','window','pillow','blanket','chair'];
-const BS=[['I sleep on a ___.','bed'],['I close the ___ at night.','curtain'],['I look at the ___ on the wall.','picture'],['I open the ___ to see outside.','window'],['I rest my head on a ___.','pillow'],['I am cold. I need a ___.','blanket'],['I sit on a ___ at my desk.','chair']];
+const BS=[['I sleep on a ___.','bed'],
+['I close the ___ at night.','curtain'],  
+['I look at the ___ on the wall.','picture'],
+['I open the ___ to see outside.','window'],
+['I rest my head on a ___.','pillow'],
+['I am cold. I need a ___.','blanket'],
+['I sit on a ___ at my desk.','chair']];
 // scenes: item=[word,sprite,x,y,w,h,ox,oy,target]; target=[id,x,y,w,h,ox,oy]; arrow=[x,y]
 const SC={
 laun:{bg:'clotheroom',nx:[1186,679],t:[['wash',291,422,264,345,.5758,.3507],['wash2',877,454,275,340,.2436,.4382]],
@@ -141,12 +198,12 @@ laun:{bg:'clotheroom',nx:[1186,679],t:[['wash',291,422,264,345,.5758,.3507],['wa
  ['dress','clothes5',654,132,131.7,181.9,.3512,.4505,'wash2']]},
 super:{bg:'cart',nx:[1193,73],t:[['cart2',735,395,218.2,193.1,.4745,.5],['cart3',994,588,218.2,193.1,.3614,.5764],['cart5',989,266,218.2,193.1,.4503,.5]],
  i:[['apple','apple',153,309,109.6,119.8,.3904,.595,'cart3'],
- ['cherry','fruit',478,565,105.6,137.8,.4215,.4931,'cart3'],
- ['cookie and cream','snack',209,427,229.9,91.4,.4268,.5018,'cart5'],
- ['pudding','snack3',161,569,152.8,146.5,.4192,.5011,'cart5'],
- ['milk','milk1',347,571,100,160,.5,.5189,'cart2'],
- ['soda','milk2',300,304,74.4,131,.3843,.5,'cart2'],
- ['chip','snack5',471,337,185.5,277.7,.5012,.5008,'cart5']]},
+['cherry','fruit',478,565,105.6,137.8,.4215,.4931,'cart3'],
+['cookie and cream','snack',209,427,229.9,91.4,.4268,.5018,'cart5'],
+['pudding','snack3',161,569,152.8,146.5,.4192,.5011,'cart5'],
+['milk','milk1',347,571,100,160,.5,.5189,'cart2'],
+['soda','milk2',300,304,74.4,131,.3843,.5,'cart2'],
+['chip','snack5',471,337,185.5,277.7,.5012,.5008,'cart5']]},
 school:{bg:'school',nx:[1181,664],t:[],bag:['book','pencil','eraser'],
  i:[['earth','bag1',308,315,175.3,175.3,.3443,.5],
  ['book','bag2',637,315,264.5,177.1,.4556,.5],
@@ -158,12 +215,11 @@ SC.bed={bg:'bedroom',lab:1,nx:[1186,679],
  s:[['curtain',795,86,116,38,[765,40,110,380]],['picture',427,210,116,38,[372,72,100,168]],['window',935,193,132,44,[845,85,335,215]],['chair',394,513,116,38,[295,340,190,270]],['pillow',1015,413,112,38,[800,355,300,110]],['blanket',747,487,150,50,[480,440,540,100]],['bed',747,636,116,38,[505,540,650,160]]]};
 const SCHQ=[...SCH.slice(0,4),IT('ruler','📏'),IT('scissors','✂️'),IT('notebook','📓'),IT('crayon','🖍️'),IT('backpack','🎒')];
 const L=[
-{en:'Laundry Room',n:'Laundry Room',ic:'house',sc:'laun',k:'listen',items:LAUN,au:'laundry room',mp:'house'},
-{en:'Supermarket',n:'Supermarket',ic:'super',sc:'super',k:'see',items:SUPER,mp:'supermarket'},
-{en:'School',n:'School',ic:'Sprite',sc:'school',k:'school',items:SCH,test:SCHQ,mp:'school'},
-{en:'My Kitchen',n:'My Kitchen',ic:'kitchen',sc:'kit',k:'kitchen',items:K},
-{en:'My Bedroom',n:'My Bedroom',ic:'bedroom',sc:'bed',k:'fill',items:BW.map(w=>[w,'🛏️'])}];
-const MAX=L.length*3;
+{en:'Laundry Room',n:'Laundry Room',ic:'house',sc:'laun',k:'listen',items:LAUN,au:'laundry room',mp:'laundry room'},
+{en:'Supermarket',n:'Supermarket',ic:'super',sc:'super',k:'see',items:SUPER,au:'Supermarket',mp:'Supermarket'},
+{en:'School',n:'School',ic:'Sprite',sc:'school',k:'school',items:SCH,au:'school',test:SCHQ,mp:'school'},
+{en:'My Kitchen',n:'My Kitchen',ic:'kitchen',sc:'kit',k:'kitchen',items:K,au:'my kitchen',mp:'my kitchen'},
+{en:'My Bedroom',n:'My Bedroom',ic:'bedroom',sc:'bed',k:'fill',items:BW.map(w=>[w,'🛏️']),au:'my bedroom',mp:'my bedroom'}];
 const unlocked=i=>i==0||S.best[i-1]>0;
 const starsTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 const total=()=>L.reduce((a,_,i)=>a+(S.best[i]||0),0);
@@ -176,8 +232,8 @@ function build(l){
  if(k=='kitchen')return shuf(P).map(([w])=>({t:'k',w}));
  return pick(BS,5).map(([q,a])=>({t:'p',p:q,s:a,o:shuf([a,...pick(BW.filter(x=>x!=a),3)]),a}));
 }
-function fit(){const sw=document.getElementById('sw');if(!sw)return;const hh=(document.getElementById('hud')||{offsetHeight:0}).offsetHeight;SS=Math.min((innerWidth-16)/1280,(innerHeight-hh-130)/720);SS=Math.max(SS,.25);sw.style.width=1280*SS+'px';sw.style.height=720*SS+'px';document.getElementById('stage').style.transform='scale('+SS+')'}
-addEventListener('resize',fit);
+function fit(){const sw=document.getElementById('sw');if(!sw)return;const hh=(document.getElementById('hud')||{offsetHeight:0}).offsetHeight;const ap=document.getElementById('app');let other=0;for(const c of ap.children){if(c===sw)continue;const cs=getComputedStyle(c);other+=c.offsetHeight+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0)}const aps=getComputedStyle(ap);other+=(parseFloat(aps.paddingTop)||0)+(parseFloat(aps.paddingBottom)||0)+10;const vh=(window.visualViewport?visualViewport.height:innerHeight);SS=Math.min((document.documentElement.clientWidth-12)/1280,(vh-other-6)/720);SS=Math.max(SS,.25);sw.style.width=1280*SS+'px';sw.style.height=720*SS+'px';document.getElementById('stage').style.transform='scale('+SS+')'}
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));
 const box=(x,y,w,h,ox,oy)=>`left:${x-ox*w}px;top:${y-oy*h}px;width:${w}px;height:${h}px`;
 function hud(){return `<div class="top" id="hud"><button class="btn alt sm" onclick="home()">🗺️ Maps</button>
 <button class="btn alt sm" onclick="shop()">🎁 Store</button><span class="pill" id="stars">⭐ 
@@ -418,7 +474,7 @@ function addR(){const n=document.getElementById('rn').value.trim(),c=+document.g
 // 1) Draw lines: animal -> action   2) Guess the subject from the picture (5)   3) Type what the animal likes (5)
 const LINEA=[['monkey','dance'],['frog','jump'],['rabbit','eat'],['capybara','read']];
 const SUBQ=[
- {pic:'sub_pe',emo:'',a:'History',o:['Math','History','English']},
+ {pic:'sub_history',emo:'',a:'History',o:['Math','History','English']},
  {pic:'sub_science',emo:'',a:'Science',o:['Science','Art','English']},
  {pic:'sub_math',emo:'',a:'Math',o:['Math','Music','Art']},
  {pic:'sub_music',emo:'',a:'Music',o:['Music','Math','Art']},
